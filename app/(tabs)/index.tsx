@@ -1,98 +1,164 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { SearchBar } from "@/components/search-bar";
+import { ThemedView } from "@/components/themed-view";
+import { Transaction, TransactionItem } from "@/components/transaction-item";
+import { FlatList, SafeAreaView, StyleSheet } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// Random names pool
+const names = [
+  "Alex Morgan",
+  "Jordan Kim",
+  "Sam Taylor",
+  "Casey Martinez",
+  "Riley Chen",
+  "Avery Johnson",
+  "Quinn Williams",
+  "Morgan Davis",
+  "Sage Anderson",
+  "Blake Thompson",
+  "River Wilson",
+  "Skyler Brown",
+  "Phoenix Miller",
+  "Rowan Garcia",
+  "Indigo Rodriguez",
+  "Emery Lopez",
+  "Finley Lee",
+  "Kai Walker",
+  "Jaden Hall",
+  "Zoe Young",
+  "Maya Patel",
+  "Noah Kumar",
+  "Luna Singh",
+  "Ethan Gupta",
+  "Ava Sharma",
+  "Liam O'Brien",
+  "Sophia Nguyen",
+  "Olivia Chang",
+  "Emma Wilson",
+  "James Park",
+];
+
+// Random messages pool
+const messages = [
+  "Dinner",
+  "Lunch",
+  "Coffee",
+  "Uber ride",
+  "Groceries",
+  "Concert tickets",
+  "Movie tickets",
+  "Brunch",
+  "Drinks",
+  "Split the bill",
+  "Thanks for covering",
+  "Movie night",
+  "Game night",
+  "Study group",
+  "Project expenses",
+  "Taxi",
+  "Parking",
+  "Event tickets",
+  "Restaurant",
+  "Food delivery",
+  "Utilities",
+  "Rent",
+  "Bills",
+  "Gift",
+  "Birthday present",
+  "Wedding gift",
+  "Bar tab",
+  "Weekend trip",
+  "Gas money",
+  "Car repair",
+  "Pizza",
+  "Sushi",
+  "Thai food",
+  "Mexican food",
+  "Italian food",
+  "Fast food",
+  "Dessert",
+  "Snacks",
+  "Road trip",
+  "Hotel",
+  "Flight",
+  "Shopping",
+  "Clothes",
+  "Books",
+  "Supplies",
+  "Equipment",
+  "Tools",
+  "Electronics",
+  "Repairs",
+  "Maintenance",
+];
+
+// Time options
+const timeOptions = [
+  "5m",
+  "15m",
+  "1h",
+  "2h",
+  "5h",
+  "6h",
+  "12h",
+  "1d",
+  "2d",
+  "3d",
+  "1w",
+];
+
+// Privacy options
+const privacyOptions: ("public" | "friends")[] = ["public", "friends"];
+
+// Generate random transaction
+function generateRandomTransaction(id: string): Transaction {
+  const payerIndex = Math.floor(Math.random() * names.length);
+  let payeeIndex = Math.floor(Math.random() * names.length);
+  // Ensure payer and payee are different
+  while (payeeIndex === payerIndex) {
+    payeeIndex = Math.floor(Math.random() * names.length);
+  }
+
+  return {
+    id,
+    payerName: names[payerIndex],
+    payeeName: names[payeeIndex],
+    description: messages[Math.floor(Math.random() * messages.length)],
+    timeAgo: timeOptions[Math.floor(Math.random() * timeOptions.length)],
+    privacy: privacyOptions[Math.floor(Math.random() * privacyOptions.length)],
+  };
+}
+
+// Generate 20 random transactions
+const mockTransactions: Transaction[] = Array.from({ length: 20 }, (_, i) =>
+  generateRandomTransaction(`${i + 1}`)
+);
 
 export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.safeArea}>
+        <SearchBar />
+        <FlatList
+          data={mockTransactions}
+          renderItem={({ item }) => <TransactionItem transaction={item} />}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      </SafeAreaView>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  safeArea: {
+    flex: 1,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  listContent: {
+    paddingBottom: 100, // Space for bottom navigation
   },
 });
